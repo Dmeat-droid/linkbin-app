@@ -3,7 +3,8 @@ const express = require('express');
 const sqlite3 = require('sqlite3').verbose();
 const app = express();
 // Port that our server will run
-const PORT = 3000;
+const PORT = 5000;
+const HOST = '0.0.0.0';
 
 // 1. Middleware
 // Allows the server to understand JSON data sent from frontend
@@ -68,6 +69,6 @@ app.delete('/links/:id', (req, res) => {
 });
 
 // 4. Start Server
-app.listen(PORT, () => {
-  console.log(`Server running at https://localhost:${PORT}`)
+app.listen(PORT, HOST, () => {
+  console.log(`Server running at http://${HOST}:${PORT}`)
 });
