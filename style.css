@@ -1,0 +1,104 @@
+/* 1. Global Reset: Remove default browser spacing */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Segoe UI', sans-serif; /* Clean, modern font */
+}
+
+/* 2. Body: Center everything on the screen */
+body {
+    background-color: #f4f4f9; /* Light grey background */
+    color: #333;
+    display: flex;
+    justify-content: center; /* Center horizontally */
+    min-height: 100vh; /* Full height of the screen */
+    padding-top: 50px;
+}
+
+/* 3. Container: The white card holding our app */
+.container {
+    background: white;
+    width: 500px;
+    padding: 2rem;
+    border-radius: 12px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.1); /* Soft shadow for depth */
+    height: fit-content;
+}
+
+/* 4. Typography styling */
+header {
+    text-align: center;
+    margin-bottom: 2rem;
+}
+
+h1 { font-size: 2rem; margin-bottom: 0.5rem; }
+p { color: #777; font-size: 0.9rem; }
+
+/* 5. Input Form Styling */
+.input-group {
+    display: flex;
+    flex-direction: column; /* Stack inputs vertically */
+    gap: 10px; /* Space between inputs */
+    margin-bottom: 2rem;
+}
+
+input, button {
+    padding: 12px;
+    border: 1px solid #ddd;
+    border-radius: 6px;
+    font-size: 1rem;
+}
+
+/* Make the button pop */
+#saveBtn {
+    background-color: #00f1c9; /* Purple */
+    color: rgb(0, 0, 0);
+    border: none;
+    cursor: pointer;
+    font-weight: bold;
+    transition: background 0.2s;
+}
+
+#saveBtn:hover {
+    background-color: #5b4cc4;
+}
+
+/* 6. List Item Styling */
+ul { list-style: none; } /* Remove bullet points */
+
+.link-item {
+    background: #fafafa;
+    border: 1px solid #eee;
+    padding: 10px;
+    margin-bottom: 10px;
+    border-radius: 6px;
+    display: flex;
+    justify-content: space-between; /* Push delete button to the far right */
+    align-items: center;
+}
+
+.the-tag {
+    background: #f53434;
+    font-size: 0.75rem;
+    padding: 2px 6px;
+    border-radius: 4px;
+    margin-right: 8px;
+    font-weight: bold;
+    color: #555;
+}
+
+a {
+    text-decoration: none;
+    color: #333;
+    font-weight: 500;
+}
+
+.delete-btn {
+    background: none;
+    border: none;
+    color: #ff7675;
+    font-size: 1.5rem;
+    cursor: pointer;
+    padding: 0 5px;
+}
