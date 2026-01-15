@@ -1,74 +1,75 @@
-// Import the express
+require('dotenv').config(); // Load the secrets from .env
 const express = require('express');
-const sqlite3 = require('sqlite3').verbose();
+const { Pool } = require('pg'); // Load the Postgres library
 const app = express();
-// Port that our server will run
-const PORT = 5000;
-const HOST = '0.0.0.0';
 
-// 1. Middleware
-// Allows the server to understand JSON data sent from frontend
+const PORT = process.env.PORT || 3000;
+
 app.use(express.json());
-// Allows the server to serve the HTML/CSS/JS files
 app.use(express.static('.'));
 
-// 2. Database setup
-const db = new sqlite3.Database('./Linkbin.db', (err) =>{
-  if (err) console.error("Database error:", err.message);
-  else console.log("Connected to the SQLite database.")
-});
-
-// Create table if it doesn't exist
-db.run(`
-  CREATE TABLE IF NOT EXISTS links (
-    id INTEGER PRIMARY KEY AUTOINCREMENT,
-    url TEXT,
-    tag TEXT
-  )  
-`)
-
-// 3. THE ROUTES (API)
-// GET: Fetch all links from the database
-app.get('/links', (req, res) =>{
-  db.all("  SELECT * FROM links", [], (err, rows) => {
-    if(err) {
-    res.status(500).json({ error: err.message});
-    return;
+// 1. CONNECT TO NEON (The Cloud DB)
+const pool = new Pool({
+    connectionString: process.env.DATABASE_URL,
+    ssl: {
+        rejectUnauthorized: false // Required for secure cloud connections
     }
-    res.json(rows);
-  });
 });
 
-// POST : add a new link to the database
-app.post('/links', (req, res) => {
-  const{ url, tag } = req.body;
-  const sql = "INSERT INTO links (url, tag) VALUES(?, ?)";
+// 2. CREATE TABLE
+// We use "SERIAL" (Postgres) instead of "AUTOINCREMENT" (SQLite)
+pool.query(`
+    CREATE TABLE IF NOT EXISTS links (
+        id SERIAL PRIMARY KEY,
+        url TEXT,
+        tag TEXT
+    )
+`, (err, res) => {
+    if (err) console.error("Error creating table:", err);
+    else console.log("Connected to Neon DB and Table verified.");
+});
 
-  db.run(sql, [url, tag], function(err){
-    if(err){
-      res.status(500).json({ error:err.message });
-      return;
+// 3. THE ROUTES
+
+// GET all links
+app.get('/links', async (req, res) => {
+    try {
+        const result = await pool.query('SELECT * FROM links');
+        res.json(result.rows);
+    } catch (err) {
+        res.status(500).json({ error: err.message });
     }
-    //send back the ID of new item
-    res.json({ id: this.lastID, url, tag});
-  });
 });
 
-
-// DELETE : remove link
-
-app.delete('/links/:id', (req, res) => {
-  const id = req.params.id;
-  db.run("DELETE FROM links WHERE id = ?", id, function(err){
-    if(err) {
-      res.status(500).json({ error:err.message });
-      return;
+// POST a new link
+app.post('/links', async (req, res) => {
+    const { url, tag } = req.body;
+    try {
+        // Postgres uses $1, $2 for safety placeholders
+        const result = await pool.query(
+            'INSERT INTO links (url, tag) VALUES ($1, $2) RETURNING *',
+            [url, tag]
+        );
+        res.json(result.rows[0]);
+    } catch (err) {
+        res.status(500).json({ error: err.message });
     }
-    res.json({ message:"Deleted", changes: this.changes });
-  });
 });
+
+// DELETE a link
+app.delete('/links/:id', async (req, res) => {
+    const id = req.params.id;
+    try {
+        await pool.query('DELETE FROM links WHERE id = $1', [id]);
+        res.json({ message: "Deleted" });
+    } catch (err) {
+        res.status(500).json({ error: err.message });
+    }
+});
+
 
 // 4. Start Server
-app.listen(PORT, HOST, () => {
-  console.log(`Server running at http://${HOST}:${PORT}`)
+
+app.listen(PORT, () => {
+    console.log(`Server running on port ${PORT}`);
 });
